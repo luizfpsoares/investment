@@ -57,10 +57,22 @@ pipeline {
         stage('Build da imagem') {
             steps { sh 'docker build -t "$IMAGE_NAME:$IMAGE_TAG" .' }
         }
+
+        stage('Trivy Image') {
+            steps {
+                sh 'docker save -o image.tar "$IMAGE_NAME:$IMAGE_TAG"'
+                trivy('image --input image.tar --scanners vuln,secret --format json -o reports/image.json')
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    trivy('image --input image.tar --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1')
+                }
+            }
+        }
     }
 
     post {
         always {
+            sh 'rm -f image.tar'
+            sh 'docker image rm -f "$IMAGE_NAME:$IMAGE_TAG"'
             archiveArtifacts artifacts: 'reports/*.json', allowEmptyArchive: true
         }
     }

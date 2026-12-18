@@ -1,4 +1,4 @@
-FROM openjdk:17-jdk-alpine
+FROM amazoncorretto:17-alpine-jdk
 WORKDIR /opt/app
 RUN apk update && apk add --no-cache tzdata
 ENV TZ=America/Sao_Paulo
