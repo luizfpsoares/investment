@@ -1,3 +1,23 @@
+def trivy(String args) {
+    sh """
+        mkdir -p "\$HOME/.cache/trivy" "\$HOME/.m2" reports
+        docker run --rm \
+          -u "\$(id -u):\$(id -g)" \
+          -e HOME=/home/ci \
+          -v "\$WORKSPACE:/work" -w /work \
+          -v "\$HOME/.m2:/home/ci/.m2:ro" \
+          -v "\$HOME/.cache/trivy:/cache" \
+          "\$TRIVY_IMAGE" --cache-dir /cache ${args}
+    """
+}
+
+environment {
+        // digest da versão linux/amd64
+        TRIVY_IMAGE = 'ghcr.io/aquasecurity/trivy:0.77.0@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c'
+        IMAGE_NAME  = 'registry.debugsystem.com.br/meucha-online'
+        IMAGE_TAG   = "v1"
+    }
+
 pipeline {
     agent any
 
@@ -7,6 +27,20 @@ pipeline {
                 sh 'git log -1 --oneline'
                 sh 'ls -la'
             }
+        }
+
+        stage('Secret Scanning') {
+            steps {
+                // 1) gera relatório e quebra o build se achar algo
+                trivy('fs --scanners secret --format json -o reports/secrets.json .')
+                trivy('fs --scanners secret --exit-code 1 .')
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'reports/*.json', allowEmptyArchive: true
         }
     }
 }
