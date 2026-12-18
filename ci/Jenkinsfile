@@ -48,7 +48,7 @@ pipeline {
         stage('SCA Analisys') {
             steps {
                 trivy('fs --scanners vuln --format json -o reports/sca.json .')
-                trivy('fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1')
+                trivy('fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1' .)
             }
         }
     }
