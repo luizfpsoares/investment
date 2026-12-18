@@ -32,9 +32,9 @@ pipeline {
         stage('Secret Scanning') {
             steps {
                 // 1) gera relatório e quebra o build se achar algo
-                trivy('fs --scanners secret --format json -o reports/secrets.json .')
+                trivy('fs --scanners secret --ofline-scan --format json -o reports/secrets.json .')
                 catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
-                    trivy('fs --scanners secret --exit-code 1 .')
+                    trivy('fs --scanners secret --ofline-scan --exit-code 1 .')
                 }
             }
         }
