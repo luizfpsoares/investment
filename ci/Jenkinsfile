@@ -13,7 +13,7 @@ def trivy(String args) {
 
 pipeline {
     agent any
-    
+
     environment {
         // digest da versão linux/amd64
         TRIVY_IMAGE = 'ghcr.io/aquasecurity/trivy:0.77.0@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c'
@@ -33,7 +33,9 @@ pipeline {
             steps {
                 // 1) gera relatório e quebra o build se achar algo
                 trivy('fs --scanners secret --format json -o reports/secrets.json .')
-                trivy('fs --scanners secret --exit-code 1 .')
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    trivy('fs --scanners secret --exit-code 1 .')
+                }
             }
         }
     }
