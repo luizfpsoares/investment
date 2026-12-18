@@ -38,6 +38,19 @@ pipeline {
                 }
             }
         }
+
+        stage('Build Maven') {
+            steps {
+                sh 'mvn -B clean package -DskipTests'
+            }
+        }
+
+        stage('SCA Analisys') {
+            steps {
+                trivy('fs --scanners vuln --format json -o reports/sca.json .')
+                trivy('fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1')
+            }
+        }
     }
 
     post {
