@@ -51,6 +51,10 @@ pipeline {
                 trivy('fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .')
             }
         }
+
+        stage('Build da imagem') {
+            steps { sh 'docker build -t "$IMAGE_NAME:$IMAGE_TAG" .' }
+        }
     }
 
     post {
